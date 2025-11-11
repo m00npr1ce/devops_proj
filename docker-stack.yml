@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  nginx:
+    image: microservices-example-nginx:latest
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+      placement:
+        max_replicas_per_node: 1
+    ports:
+      - target: 80
+        published: 80
+        protocol: tcp
+        mode: ingress
+    depends_on:
+      - aggregator
+
+  service-a:
+    image: microservices-example-service-a:latest
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+    networks:
+      - default
+
+  service-b:
+    image: microservices-example-service-b:latest
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+    networks:
+      - default
+
+  aggregator:
+    image: microservices-example-aggregator:latest
+    environment:
+      - SERVICE_A_URL=http://service-a:8001
+      - SERVICE_B_URL=http://service-b:8002
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+    networks:
+      - default
+
+networks:
+  default:
+    driver: overlay
+
+

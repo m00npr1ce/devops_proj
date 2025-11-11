@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  nginx:
+    build:
+      context: ./nginx
+    image: microservices-example-nginx:latest
+    container_name: nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - aggregator
+    restart: unless-stopped
+
+  service-a:
+    build:
+      context: ./services/service-a
+    image: microservices-example-service-a:latest
+    container_name: service-a
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+  service-b:
+    build:
+      context: ./services/service-b
+    image: microservices-example-service-b:latest
+    container_name: service-b
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+
+  aggregator:
+    build:
+      context: ./app/main
+    image: microservices-example-aggregator:latest
+    container_name: aggregator
+    environment:
+      - SERVICE_A_URL=http://service-a:8001
+      - SERVICE_B_URL=http://service-b:8002
+    ports:
+      - "8000:8000"
+    depends_on:
+      - service-a
+      - service-b
+    restart: unless-stopped
+
+
